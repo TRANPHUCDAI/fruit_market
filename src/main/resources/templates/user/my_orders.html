@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
+
+<head>
+	<meta charset="ISO-8859-1">
+	<title>Fruit | Market</title>
+</head>
+
+<body>
+	<section>
+		<div class="container mt-5 p-5">
+			<div class="row">
+				<p class="text-center fs-3">Đơn hàng của tôi</p>
+				<th:block th:if="${session.succMsg}">
+					<p class="text-success fw-bold text-center">[[${session.succMsg}]]</p>
+					<th:block th:text="${@commnServiceImpl.removeSessionMessage()}"></th:block>
+				</th:block>
+
+				<th:block th:if="${session.errorMsg}">
+					<p class="text-danger fw-bold text-center">[[${session.errorMsg}]]</p>
+					<th:block th:text="${@commnServiceImpl.removeSessionMessage()}"></th:block>
+				</th:block>
+				<div class="col-md-12 ">
+
+					<table class="table table-bordered card-sh">
+						<thead>
+							<tr>
+								<th scope="col">ID đơn hàng</th>
+								<th scope="col">Ngày đặt</th>
+								<th scope="col">Thông tin sản phẩm</th>
+								<th scope="col">Giá</th>
+                <th scope="col">Hình thức thanh toán</th>
+								<th scope="col">Trạng thái</th>
+								<th scope="col">Hành động</th>
+							</tr>
+						</thead>
+					<tbody>
+  <!-- vòng lặp bao cả 2 <tr> (sản phẩm và dòng tổng) trong 1 th:block để iterStat luôn có giá trị) -->
+  <th:block th:each="o, iterStat : ${orders}">
+    <!-- Row hiển thị 1 sản phẩm -->
+    <tr>
+      <!-- Hiện orderId và ngày chỉ khi là sản phẩm đầu của order (để tránh trùng) -->
+      <th scope="row"
+          th:text="${iterStat.index == 0 || o.orderId != orders[iterStat.index - 1].orderId ? o.orderId : ''}"></th>
+      <td th:text="${iterStat.index == 0 || o.orderId != orders[iterStat.index - 1].orderId ? o.orderDate : ''}"></td>
+
+      <!-- chứa thông tin sản phẩm, thêm attribute data-order để JS dễ nhóm -->
+      <td>
+        <div data-order-id="[[${o.orderId}]]" class="product-line">
+          <span class="prod-title">[[${o.product.title}]]</span>
+          (<span class="prod-qty">[[${o.quantity}]]</span>)
+          - Giá: <span class="prod-price" th:text="${#numbers.formatDecimal(o.price, 1, 'POINT', 0, 'POINT')}">0</span> đ
+        </div>
+      </td>
+
+      
+
+      <!-- subtotal của dòng (quantity * price) -> hiển thị và cũng để JS parse -->
+      <td>
+        <span class="prod-subtotal-raw" th:text="${o.quantity * o.price}" style="display:none">0</span>
+        <span class="prod-subtotal">[[${#numbers.formatDecimal(o.quantity * o.price, 1, 'POINT', 0, 'POINT')}]] đ</span>
+      </td>
+
+      <td th:text="${o.paymentType}"></td>
+
+      <td th:text="${iterStat.index == 0 || o.orderId != orders[iterStat.index - 1].orderId ? o.status : ''}"></td>
+
+      <td>
+        <th:block th:if="${o.status!='Cancelled' and o.paymentType != 'ONLINE'}">
+          <a th:href="@{'/user/update-status?id='+${o.id}+'&st=6'}" class="btn btn-sm btn-danger">Hủy</a>
+        </th:block>
+      </td>
+    </tr>
+
+    <!-- Dòng tổng tiền: chỉ hiển thị khi đây là phần tử cuối cùng của order (sử dụng iterStat.last hoặc so sánh với phần tử kế) -->
+    <!-- <tr th:if="${iterStat.last or (iterStat.index + 1 < #lists.size(orders) and o.orderId != orders[iterStat.index + 1].orderId)}"
+        class="order-total-row">
+      <td colspan="6" class="text-end fw-bold text-danger">
+        Tổng tiền đơn <span class="order-id-text">[[${o.orderId}]]</span>:
+        <span class="order-total-display">Đang tính...</span>
+      </td>
+    </tr> -->
+  </th:block>
+</tbody>
+
+
+						<tfoot>
+							<tr>
+								<td colspan="5" class="text-right"><strong>Tổng cộng:</strong></td>
+								<td><strong
+										th:text="${#numbers.formatDecimal(totalAmount, 1, 'POINT', 0, 'POINT')} + ' đ/kg'"></strong>
+								</td>
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</div>
+
+		</div>
+	</section>
+</body>
+
+</html>

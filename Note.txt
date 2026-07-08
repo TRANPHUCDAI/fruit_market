@@ -1,0 +1,46 @@
+*Entity: ánh xạ vào csdl
+*Controller: xử lý các yêu cầu từ người dùng, gọi các phương thức của Service để lấy
+             dữ liệu, và trả về cho người dùng.
+*Repository: truy xuất dữ liệu từ cơ sở dữ liệu
+*Servie: xử lý các yêu cầu từ controller, kết nối với tầng Repository để lấy dữ liệu, 
+         xử lý, và trả về cho controller để gửi lại cho người dùng.
+
+@Transient: được sử dụng để đánh dấu một thuộc tính hoặc trường trong một thực thể (entity)
+            không được ánh xạ (persist) vào cơ sở dữ liệu.
+@ModelAttribute: trong Spring MVC (và Spring Boot) được sử dụng để gán giá trị vào mô hình (model)
+                 trong các phương thức của controller hoặc để truy xuất dữ liệu từ yêu cầu HTTP 
+                 và đưa vào mô hình
+@ToString: tự động tạo phương thức toString() cho lớp, 
+           giúp dễ dàng in thông tin đối tượng ra mà không cần tự viết mã.
+@Data: là một chú thích tổng hợp giúp tạo ra một số phương thức thông dụng
+        như getter, setter, toString(), equals(), và hashCode() cho lớp.       
+
+---------------------------------Security--------------------------------
+Cung cấp dịch vụ xác thực người dùng thông qua CustomUserDetailsService.
+Mã hóa mật khẩu người dùng.
+Cấu hình quyền truy cập cho các URL.
+Đặt trang đăng nhập và chuyển hướng sau khi đăng nhập thành công.
+
+-Phương thức onAuthenticationSuccess trong AuthSucessHandlerImpl được dùng để:
+        Tùy chỉnh logic điều hướng sau khi đăng nhập thành công.
+        Phân biệt hành vi dựa trên vai trò (roles) của người dùng.
+        Đảm bảo trải nghiệm người dùng phù hợp hơn trong ứng dụng web.
+AuthorityUtils.authorityListToSet(authorities): Chuyển danh sách các quyền (dạng GrantedAuthority)
+                                                 thành một Set chứa tên các quyền (dạng chuỗi).
+                                                Ví dụ: Nếu người dùng có quyền ROLE_ADMIN và ROLE_USER, 
+                                                roles sẽ là một tập hợp chứa "ROLE_ADMIN" và "ROLE_USER".
+
+
+---------------------------------Login------------------------------------
+*Model: là một đối tượng của Spring Framework được sử dụng để truyền dữ liệu
+        từ controller sang view (HTML template).
+*Principal: là một interface trong Java, thường được Spring Security
+            sử dụng để đại diện cho người dùng đã xác thực.
+
+*Lưu thông tin người dùng sau khi đăng nhập thành công: 
+   Spring Security sẽ tự động lưu thông tin người dùng 
+   sau khi đăng nhập thành công vào SecurityContext.
+   Bạn có thể sử dụng thông tin này để hiển thị tên người dùng trong giao diện.
+*Hiển thị tên người dùng trong giao diện: sử dụng Thymeleaf để hiển thị tên người dùng
+
+(@ModelAttribute): Spring tự động ánh xạ các thuộc tính từ form (trong giao diện HTML) vào đối tượng

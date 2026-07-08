@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zxx" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head::head}">  </head>
+
+<body>
+    <!-- Header Section  -->
+    <div th:replace="~{fragments/header::header}"></div>
+
+
+     <!-- Product Details Section Begin -->
+    <section class="product-details spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-md-6">
+                    <div class="product__details__pic">
+                        <div class="product__details__pic__item">
+                            <img class="product__details__pic__item--large"
+                            th:src="@{'/img/product_img/'+${product.image}}" alt="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6">
+                    <div class="product__details__text">
+                        <h3>[[${product.title}]]</h3>
+                        <!-- <div class="product__details__rating">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star-half-o"></i>
+                            <span>(18 reviews)</span>
+                        </div> -->
+
+                        <div class="product__details__price"> 
+                            <span class="text-decoration-line-through text-secondary" 
+                                th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 0, 'POINT')} + 'đ'"></span>
+                             <span th:text="${#numbers.formatDecimal(product.discountPrice, 1, 'POINT', 0, 'POINT')} + ' đ/kg'"></span>
+                            <span class="fs-6 text-success"> ~ [[${product.discount}]]%  off </span>
+                        </div>
+                        <p>[[${product.description}]]</p>
+                        <!-- <div class="product__details__quantity">
+                            <div class="quantity">
+                                <div class="pro-qty">
+                                    <input type="text" value="1">
+                                </div>
+                            </div>
+                        </div> -->
+
+                        <!-- Thông báo thành công/ lỗi --- > -->
+                        <th:block th:if="${session.succMsg}">
+								<p class="text-success fw-bold">[[${session.succMsg}]]</p>
+								<th:block th:text="${@commnServiceImpl.removeSessionMessage()}"></th:block>
+							</th:block>
+
+							<th:block th:if="${session.errorMsg}">
+								<p class="text-danger fw-bold">[[${session.errorMsg}]]</p>
+								<th:block th:text="${@commnServiceImpl.removeSessionMessage()}"></th:block>
+							</th:block>
+                        <!-- Kiểm tra hàng trong kho -->
+                        <th:block th:if="${product.stock>0}">
+							<th:block th:if="${user==null}">
+								<a href="/signin" class="btn btn-danger col-md-12">Thêm vào giỏ hàng </a>
+							</th:block>
+
+							<th:block th:unless="${user==null}">
+								<a
+									th:href="@{'/user/addCart?pid='+${product.id}+'&uid='+${user.id}}"
+									class="btn btn-danger col-md-12">Thêm vào giỏ hàng</a>
+							</th:block>
+						</th:block>
+                        <th:block th:unless="${product.stock>0}">
+							<a href="#" class="btn text-white btn-warning col-md-12">Sản phẩm không
+								có sẵn trong cửa hàng</a>
+						</th:block>
+
+                        <!-- <a href="#" class="heart-icon"><span class="icon_heart_alt"></span></a> -->
+                        <ul>
+                            <li><b>Số lượng có sẵn</b> 
+                                <span>
+                                    <th:block th:if="${product.stock>0}">
+                                        <span>[[${product.stock}]]</span>
+                                    </th:block>
+
+                                    <th:block th:unless="${product.stock>0}">
+                                        <span class="badge bg-warning">Hết hàng</span>
+                                    </th:block>
+                                </span>
+                            </li>
+                            <li><b>Shipping</b> <span>Giao hàng trong 1 ngày. <samp>Miễn phí hôm nay.</samp></span></li>
+                            <!-- <li><b>Trọng lượng</b> <span>0.5 kg</span></li> -->
+                            <li><b>Chia sẻ</b>
+                                <div class="share">
+                                    <a href="#"><i class="fa fa-facebook"></i></a>
+                                    <a href="#"><i class="fa fa-twitter"></i></a>
+                                    <a href="#"><i class="fa fa-instagram"></i></a>
+                                    <a href="#"><i class="fa fa-pinterest"></i></a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Product Details Section End -->
+
+
+    <!-- Footer Section Begin -->
+    <div th:replace="~{fragments/footer::footer}"></div>
+    
+
+    <!-- Js Plugins -->
+    <script th:src="@{/js/jquery-3.3.1.min.js}"></script>
+    <script th:src="@{/js/bootstrap.min.js}"></script>
+    <script th:src="@{/js/jquery.nice-select.min.js}"></script>
+    <script th:src="@{/js/jquery-ui.min.js}"></script>
+    <script th:src="@{/js/jquery.slicknav.js}"></script>
+    <script th:src="@{/js/mixitup.min.js}"></script>
+    <script th:src="@{/js/owl.carousel.min.js}"></script>
+    <script th:src="@{/js/main.js}"></script>
+
+
+</body>
+
+</html>

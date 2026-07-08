@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base::layout(~{::section})}">
+<head>
+<meta charset="ISO-8859-1">
+<title>Fruit | Market</title>
+</head>
+<body>
+	<section>
+		<div class="container p-5 mt-3">
+			<div class="row">
+				<div class="col-md-8 offset-md-2">
+					<div class="card card-sh">
+						<div class="card-header text-center ">
+							<p class="fs-4">Chỉnh sửa sản phẩm</p>
+							<a href="/admin/products" class="text-decoration-none"><i
+								class="fa-solid fa-arrow-left"></i> Trở lại</a>
+							<th:block th:if="${session.succMsg}">
+								<p class="text-success fw-bold">[[${session.succMsg}]]</p>
+								<th:block th:text="${@commnServiceImpl.removeSessionMessage()}"></th:block>
+							</th:block>
+
+							<th:block th:if="${session.errorMsg}">
+								<p class="text-danger fw-bold">[[${session.errorMsg}]]</p>
+								<th:block th:text="${@commnServiceImpl.removeSessionMessage()}"></th:block>
+							</th:block>
+
+						</div>
+						<div class="card-body">
+							<form action="/admin/updateProduct" method="post"
+								enctype="multipart/form-data">
+								<input type="hidden" name="id" th:value="${product.id}">
+								<div class="mb-3">
+									<label>Tên sản phẩm</label> <input type="text" name="title"
+										th:value="${product.title}" class="form-control">
+								</div>
+
+								<div class="mb-3">
+									<label>Mô tả</label>
+									<textarea rows="3" cols="" class="form-control"
+										name="description">[[${product.description}]]</textarea>
+								</div>
+								<div class="row">
+									<div class="mb-3 col">
+										<label>Phân loại</label> <select class="form-control"
+											name="category">
+											<option>[[${product.category}]]</option>
+											<option th:each="c:${categories}">[[${c.name}]]</option>
+										</select>
+									</div>
+									<div class="mb-3 col">
+										<label>Giá gốc</label> <input type="number" name="price"
+											th:value="${product.price}" class="form-control">
+									</div>
+								</div>
+
+									<div class="row">
+									<div class="mb-3 col">
+										<label>Giảm giá</label> <input type="number" name="discount"
+											th:value="${product.discount}" class="form-control">
+									</div>
+									<div class="mb-3 col">
+										<label>Giá bán</label>
+										<input type="text" readonly
+											th:value="${#numbers.formatDecimal(product.discountPrice, 1, 'POINT', 0, 'POINT') }"
+											class="form-control">
+									</div>
+
+						<div class="row">
+							<div class="mb-3 col">
+								<label>Ngày nhập kho</label> <input type="date" name="importDate"
+									th:value="${product.importDate}" class="form-control">
+							</div>
+							<div class="mb-3 col">
+								<label>Hạn sử dụng</label> <input type="date" name="expiryDate"
+									th:value="${product.expiryDate}" class="form-control">
+							</div>
+						</div>
+								</div>
+
+								<div class="mb-3">
+									<label>Trạng thái</label>
+
+									<div class="form-check">
+										<input class="form-check-input" type="radio" th:checked="${product.isActive==true}"
+											value="true" name="isActive" id="flexRadioDefault1">
+										<label class="form-check-label" for="flexRadioDefault1">
+											Có sẵn </label>
+									</div>
+									<div class="form-check">
+										<input class="form-check-input" type="radio" name="isActive" th:checked="${product.isActive==false}"
+											value="false" id="flexRadioDefault2"> <label
+											class="form-check-label" for="flexRadioDefault2">
+											Không có sẵn </label>
+									</div>
+
+								</div>
+
+								<div class="row">
+
+									<div class="mb-3 col">
+										<label>Số lượng</label> <input type="text" name="stock"
+											th:value="${product.stock}" class="form-control">
+									</div>
+
+									<div class="mb-3 col">
+										<label>Thêm ảnh sản phẩm</label> <input type="file" name="file"
+											class="form-control">
+									</div>
+
+									<div class="mt-1">
+										<img th:src="@{'/img/product_img/'+${product.image}}"
+											width="100px" height="100px">
+									</div>
+
+								</div>
+								<button class="btn btn-primary col-md-12">Cập nhật</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</body>
+</html>

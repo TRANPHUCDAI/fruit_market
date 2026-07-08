@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
+
+<head>
+	<meta charset="ISO-8859-1">
+	<title>Fruit | Market</title>
+</head>
+
+<body>
+	<section>
+		<div class="container-fluid mt-5 p-1">
+			<div class="row">
+				<p class="text-center fs-3 mt-2">Đơn hàng</p>
+				<hr>
+				<a href="/admin/" class="text-decoration-none"><i class="fa-solid fa-arrow-left"></i> Trở lại</a>
+				<th:block th:if="${session.succMsg}">
+					<p class="text-success fw-bold text-center">[[${session.succMsg}]]</p>
+					<th:block th:text="${@commnServiceImpl.removeSessionMessage()}"></th:block>
+				</th:block>
+
+				<th:block th:if="${session.errorMsg}">
+					<p class="text-danger fw-bold text-center">[[${session.errorMsg}]]</p>
+					<th:block th:text="${@commnServiceImpl.removeSessionMessage()}"></th:block>
+				</th:block>
+				<div class="col-md-4 p-4">
+
+					<form action="/admin/search-order" method="get">
+						<div class="row">
+							<div class="col">
+								<input type="text" class="form-control " name="orderId" placeholder="Nhập ID đơn hàng">
+							</div>
+							<div class="col">
+								<button class="btn btn-primary col">Tìm kiếm</button>
+							</div>
+						</div>
+					</form>
+
+				</div>
+				<div class="col-md-12 ps-4 pe-4">
+
+					<table class="table table-bordered card-sh">
+						<thead class="table-light">
+							<tr>
+								<th scope="col">ID đơn hàng</th>
+								<th scope="col">Thông tin nhận hàng</th>
+								<th scope="col">Ngày đặt hàng</th>
+								<th scope="col">Sản phẩm</th>
+								<th scope="col">Giá</th>
+								<th scope="col">Hình thức thanh toán</th>
+								<th scope="col">Trạng thái</th>
+								<th scope="col">Thực hiện</th>
+							</tr>
+						</thead>
+						<tbody>
+							<th:block th:if="${srch}">
+								<th:block th:if="${orderDtls != null}">
+									<tr th:each="order, iterStat : ${orderDtls}">
+
+										<td th:if="${iterStat.index == 0}">[[${order.orderId}]]</td>
+										<td th:unless="${iterStat.index == 0}"></td>
+
+										<td th:if="${iterStat.index == 0}">
+											Họ và Tên: [[${order.orderAddress.firstName + ' ' +
+											order.orderAddress.lastName}]]<br>
+											Email: [[${order.orderAddress.email}]]<br>
+											SĐT: [[${order.orderAddress.mobileNo}]]<br>
+											Địa chỉ: [[${order.orderAddress.address}]]<br>
+											Thành phố: [[${order.orderAddress.city}]]<br>
+											Quốc gia: [[${order.orderAddress.state}]], [[${order.orderAddress.pincode}]]
+										</td>
+										<td th:unless="${iterStat.index == 0}"></td>
+
+										<td th:if="${iterStat.index == 0 }">[[${order.orderDate}]]</td>
+										<td th:unless="${iterStat.index == 0}"></td>
+
+										<td>[[${order.product.title}]]</td>
+										<td>
+											Số lượng: [[${order.quantity}]]<br>
+											Giá: <span th:text="${#numbers.formatDecimal(order.price, 1, 'POINT', 0, 'POINT')} + ' đ'"></span><br>
+											Tổng giá: <span th:text="${#numbers.formatDecimal(order.quantity * order.price, 1, 'POINT', 0, 'POINT')} + ' đ'"></span>
+										</td>
+
+										<td>[[${order.paymentType}]]</td>
+
+										<td>[[${order.status}]]</td>
+										<td>
+											<form action="/admin/update-order-status" method="post">
+												<div class="row">
+													<div class="col">
+														<select class="form-control" name="st">
+															<option>--Lựa chọn--</option>
+															<option value="1">Đang Xử Lý</option>
+															<option value="2">Đơn Hàng Đã Nhận</option>
+															<option value="3">Sản Phẩm Đã Đóng Gói</option>
+															<option value="4">Đang Giao Hàng</option>
+															<option value="5">Đã Giao</option>
+															<option value="6">Đã Hủy</option>
+														</select>
+													</div>
+													<input th:value="${order.id}" name="id" type="hidden">
+													<div class="col">
+														<th:block
+															th:if="${order.status == 'Cancelled' || order.status == 'Delivered'}">
+															<button
+																class="btn btn-primary btn-sm col disabled">Update</button>
+														</th:block>
+														<th:block
+															th:unless="${order.status == 'Cancelled' || order.status == 'Delivered'}">
+															<button class="btn btn-sm btn-primary">Update</button>
+														</th:block>
+													</div>
+												</div>
+											</form>
+										</td>
+
+									</tr>
+									<th:block th:each="entry : ${orderTotalMap}">
+										<tr>
+											<td colspan="5" class="text-center">
+												Tổng tiền cho đơn hàng có ID: [[${entry.key}]] là:
+												<span th:text="${#numbers.formatDecimal(entry.value, 1, 'POINT', 0, 'POINT')} + ' đ'"></span>
+											</td>
+										</tr>
+									</th:block>
+									<th:block th:unless="${orderDtls != null}">
+										<p class="fs-3 text-center text-danger">[[${errorMsg}]]</p>
+									</th:block>
+								</th:block>
+							</th:block>
+
+
+							<th:block th:unless="${srch}">
+								<th:block th:each="entry : ${groupedOrders}">
+									<!-- Hiển thị từng đơn hàng trong nhóm -->
+									<tr th:each="order, iterStat : ${entry.value}">
+										<td th:if="${iterStat.index == 0}">[[${entry.key}]]</td>
+										<td th:unless="${iterStat.index == 0}"></td>
+
+										<td th:if="${iterStat.index == 0}">
+											Họ và Tên: [[${order.orderAddress.firstName + ' ' +
+											order.orderAddress.lastName}]]<br>
+											Email: [[${order.orderAddress.email}]]<br>
+											SĐT: [[${order.orderAddress.mobileNo}]]<br>
+											Địa chỉ: [[${order.orderAddress.address}]]<br>
+											Thành phố: [[${order.orderAddress.city}]]<br>
+											Quốc gia: [[${order.orderAddress.state}]], [[${order.orderAddress.pincode}]]
+										</td>
+										<td th:unless="${iterStat.index == 0}"></td>
+
+										<td th:if="${iterStat.index == 0}">[[${order.orderDate}]]</td>
+										<td th:unless="${iterStat.index == 0}"></td>
+
+										<td>[[${order.product.title}]]</td>
+										<td>
+											Số lượng: [[${order.quantity}]]<br>
+											Giá: <span th:text="${#numbers.formatDecimal(order.price, 1, 'POINT', 0, 'POINT')} + ' đ'"></span><br>
+											Tổng giá: <span th:text="${#numbers.formatDecimal(order.quantity * order.price, 1, 'POINT', 0, 'POINT')} + ' đ'"></span>
+										</td>
+
+										<td>[[${order.paymentType}]]</td>
+
+										<td>[[${order.status}]]</td>
+										<td>
+											<form action="/admin/update-order-status" method="post">
+												<div class="row">
+													<div class="col">
+														<select class="form-control" name="st">
+															<option>--Lựa chọn--</option>
+															<option value="1">Đang Xử Lý</option>
+															<option value="2">Đơn Hàng Đã Nhận</option>
+															<option value="3">Sản Phẩm Đã Đóng Gói</option>
+															<option value="4">Đang Giao Hàng</option>
+															<option value="5">Đã Giao</option>
+															<option value="6">Đã Hủy</option>
+														</select>
+													</div>
+													<input th:value="${order.id}" name="id" type="hidden">
+													<div class="col">
+														<th:block
+															th:if="${order.status == 'Cancelled' || order.status == 'Delivered'}">
+															<button class="btn btn-primary btn-sm col disabled">Cập
+																nhật</button>
+														</th:block>
+														<th:block
+															th:unless="${order.status == 'Cancelled' || order.status == 'Delivered'}">
+															<button class="btn btn-sm btn-primary">Cập nhật</button>
+														</th:block>
+													</div>
+												</div>
+											</form>
+										</td>
+									</tr>
+
+									<!-- Hiển thị tổng tiền ngay sau khi liệt kê hết sản phẩm của đơn đó -->
+									<tr>
+										<td colspan="8" class="text-center fw-bold text-primary">
+											Tổng tiền cho đơn hàng có ID: [[${entry.key}]] là
+											<span th:text="${#numbers.formatDecimal(orderTotalMap[entry.key], 1, 'POINT', 0, 'POINT')} + ' đ'"></span>
+										</td>
+									</tr>
+								</th:block>
+
+							</th:block>
+
+
+						</tbody>
+					</table>
+					<th:block th:if="${!srch}">
+						<div class="row">
+							<!-- <div class="col-md-4">Tổng đơn : [[${totalElements}]]</div> -->
+							<div class="col-md-6">
+
+								<nav aria-label="Page navigation example">
+									<ul class="pagination">
+										<li class="page-item" th:classappend="${isFirst} ? 'disabled':''"><a
+												class="page-link" th:href="@{'/admin/orders?pageNo='+${pageNo-1}}"
+												aria-label="Previous"> <span aria-hidden="true">&laquo;</span>
+											</a></li>
+
+										<li th:each="i:${#numbers.sequence(1,totalPages)}" class="page-item"
+											th:classappend="${pageNo+1==i}?'active':''"><a class="page-link"
+												th:href="@{'/admin/orders?pageNo='+${i-1}}">[[${i}]]</a></li>
+
+										<li class="page-item" th:classappend="${isLast} ? 'disabled':''"><a
+												class="page-link" th:href="@{'/admin/orders?pageNo='+${pageNo+1}}"
+												aria-label="Next"> <span aria-hidden="true">&raquo;</span>
+											</a></li>
+									</ul>
+								</nav>
+							</div>
+
+						</div>
+					</th:block>
+				</div>
+			</div>
+
+		</div>
+	</section>
+</body>
+
+</html>

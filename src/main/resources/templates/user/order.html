@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base::layout(~{::section})}">
+<head>
+<meta charset="ISO-8859-1">
+<title>Fruit | Market</title>
+</head>
+<body>
+	<section>
+
+		<div class="container mt-5 p-5">
+			<form method="post" id="orders" novalidate>
+				<div class="row">
+
+					<div class="col-md-6">
+
+
+						<div class="mb-3 row">
+							<p class="text-center fs-4">Địa chỉ nhận đơn</p>
+							<hr>
+							<div class="col p-1">
+								<label>Họ</label> <input type="text" name="firstName" required
+									class="form-control mt-1">
+							</div>
+							<div class="col p-1">
+								<label>Tên</label> <input type="text" name="lastName" required
+									class="form-control mt-1">
+							</div>
+						</div>
+
+						<div class="mb-3 row">
+							<div class="col p-1">
+								<label>Email</label> <input type="email" name="email" required
+									class="form-control col">
+							</div>
+							<div class="col p-1">
+								<label>Số điện thoại</label> <input type="text" name="mobileNo" required
+									class="form-control col ms-2">
+							</div>
+						</div>
+
+						<div class="mb-3 row">
+							<div class="col p-1">
+								<label>Địa chỉ</label> <input type="text" name="address" required
+									class="form-control col">
+							</div>
+							<div class="col p-1">
+								<label>Thành phố</label> <input type="text" name="city" required
+									class="form-control col ms-2">
+							</div>
+						</div>
+						<div class="mb-3 row">
+							<div class="col p-1">
+								<label>Quốc gia</label> <input type="text" name="state" required
+									class="form-control col">
+							</div>
+							<div class="col p-1">
+								<label>Pincode</label> <input type="number" name="pincode" required
+									class="form-control col ms-2">
+							</div>
+						</div>
+						<!-- </form> -->
+
+					</div>
+					<div class="col-md-6">
+						<p class="text-center fs-4">Tổng đơn hàng</p>
+						<hr>
+						<div class="card">
+							<div class="card-body">
+								<table class="table table-borderless">
+									<tbody>
+										<tr>
+											<td>Tổng giá đơn</td>
+											<td>:</td>
+											<td th:text="${#numbers.formatDecimal(orderPrice, 1, 'POINT', 0, 'POINT')} + ' đ'"></td>
+										</tr>
+										<tr>
+											<td>Phí vận chuyển</td>
+											<td>:</td>
+											<td> Free</td>
+										</tr>
+
+										<tr>
+											<td>Thuế</td>
+											<td>:</td>
+											<td> 100 đ</td>
+										</tr>
+
+										<tr class="border-top">
+											<td>Tổng giá trị đơn hàng</td>
+											<td>:</td>
+											<td th:text="${#numbers.formatDecimal(totalOrderPrice, 1, 'POINT', 0, 'POINT')} + ' đ'"></td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
+						<div class="card shadow p-3 mb-5 mt-2 bg-body-tertiary rounded">
+
+							<div class="card-body">
+								<!-- <form action="/login" method="post"> -->
+								<div class="mb-3">
+									<label class="form-label">Chọn phương thức thanh toán</label>
+									 <select required name="paymentType" id="paymentType" class="form-control">
+										<option value="">--Lựa chọn--</option>
+										<option value="COD">Thanh toán khi nhận hàng</option>
+										<option value="ONLINE">Thanh toán online</option>
+									</select>
+
+								</div>
+
+								<button type="button" class="btn bg-primary text-white col-md-12" onclick="submitOrder()">
+									Xác nhận đơn hàng</button>
+
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</form>
+		</div>
+
+	</section>
+
+</body>
+</html>

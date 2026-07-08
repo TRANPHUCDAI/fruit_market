@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base::layout(~{::section})}">
+<head>
+<meta charset="ISO-8859-1">
+<title>Fruit | Market</title>
+</head>
+<body>
+	<section>
+		<div class="container mt-5 p-5">
+			<div class="row">
+				<div class="col-md-6 offset-md-3 text-center">
+					<i class="fa-solid fa-circle-xmark fa-4x text-danger"></i>
+					<p class="fs-3">Đặt hàng không thành công</p>
+					<p class="fs-4">Vui lòng thử lại sau</p>
+					<div class="text-center">
+						<a href="/" class="btn btn-primary custom-navbar">Home</a> 
+						<a th:href="${user.role=='ROLE_ADMIN' ? '/admin/orders' : '/user/user-orders'}" class="btn btn-primary custom-navbar">Đơn hàng</a>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</section>
+</body>
+</html>
